@@ -299,6 +299,58 @@ pages.contact = section(
   ),
   "soft",
 );
+const origin = "https://greentechenergy20.in/";
+const canonical = (key) =>
+  origin +
+  (key === "index" ? "" : key === "gallery" ? "project.html" : key + ".html");
+const urls = [...new Set(Object.keys(pages).map(canonical))];
+writeFileSync(
+  "robots.txt",
+  `User-agent: *
+Allow: /
+
+Sitemap: ${origin}sitemap.xml
+`,
+);
+writeFileSync(
+  "sitemap.xml",
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((url) => `  <url><loc>${url}</loc></url>`).join("\n")}
+</urlset>
+`,
+);
+const business = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": origin + "#business",
+  name: "Greentech Energy",
+  url: origin,
+  logo: origin + "img/logo.png",
+  image: origin + "img/gallery/7.JPG",
+  telephone: "+916375792684",
+  email: "greentechenergy20@gmail.com",
+  founder: { "@type": "Person", name: "Prakash Jeengar" },
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Malniya Chowk, Kankroli",
+    addressLocality: "Rajsamand",
+    addressRegion: "Rajasthan",
+    postalCode: "313324",
+    addressCountry: "IN",
+  },
+  geo: { "@type": "GeoCoordinates", latitude: 25.061417, longitude: 73.904222 },
+  openingHours: "Mo-Sa 09:00-21:00",
+  sameAs: ["https://www.facebook.com/Greenteach2020energy"],
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Solar services",
+    itemListElement: [...systems, ...steps].map(([name]) => ({
+      "@type": "Offer",
+      itemOffered: { "@type": "Service", name, url: canonical("service") },
+    })),
+  },
+};
 const links = (key) =>
   Object.keys(nav).map(
     (k) =>
@@ -313,7 +365,7 @@ for (const [k, body] of Object.entries(pages)) {
     " at Greentech Energy. Rooftop and ground-mounted solar for homes, businesses and industry in Rajasthan. Contact our Kankroli team for a free consultation.";
   writeFileSync(
     k + ".html",
-    `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title><meta name="description" content="${desc}"><meta property="og:title" content="${name}"><meta property="og:type" content="website"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://greentechenergy20.in/img/gallery/7.JPG"><link rel="canonical" href="https://greentechenergy20.in/${k === "index" ? "" : k === "gallery" ? "project.html" : k + ".html"}"><link rel="icon" href="img/favicon.png"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="motion.css"><script defer src="assets/gsap.min.js"></script><script defer src="assets/ScrollTrigger.min.js"></script><script defer src="site.js"></script></head><body class="${k}"><div class="loader" aria-hidden="true"><img src="img/logo.png" alt=""></div><a class="skip" href="#main">Skip to content</a><header><div class="wrap">${brand}<nav id="links">${links(
+    `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title><meta name="description" content="${desc}"><meta property="og:title" content="${name}"><meta property="og:type" content="website"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://greentechenergy20.in/img/gallery/7.JPG"><link rel="canonical" href="${canonical(k)}"><script type="application/ld+json">${JSON.stringify(business)}</script><link rel="icon" href="img/favicon.png"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="motion.css"><script defer src="assets/gsap.min.js"></script><script defer src="assets/ScrollTrigger.min.js"></script><script defer src="site.js"></script></head><body class="${k}"><div class="loader" aria-hidden="true"><img src="img/logo.png" alt=""></div><a class="skip" href="#main">Skip to content</a><header><div class="wrap">${brand}<nav id="links">${links(
       k === "gallery" ? "project" : k,
     )
       .slice(0, 5)
@@ -325,6 +377,6 @@ for (const [k, body] of Object.entries(pages)) {
       .map((n) => '<img loading="lazy" src="img/gallery-' + n + '.jpg" alt="">')
       .join(
         "",
-      )}<span>View gallery →</span></a><a download href="img/pdf/solar-brochure-final.pdf">Download brochure ↓</a></div><div><h3>Connect with us</h3><div class="qr"><a href="https://www.facebook.com/Greenteach2020energy"><img src="img/fb-qr.png" alt="Facebook QR code">Facebook</a><a href="https://www.linkedin.com/in/er-prakash-jeengar-b551263b/"><img src="img/insta-qr.png" alt="LinkedIn QR code">LinkedIn</a></div></div></div><div class="base">© Greentech Energy. All rights reserved. <a href="https://linkedin.com/in/upesh-jeengar">Developed by Upesh Jeengar</a><a href="#">Back to top ↑</a></div></div></footer><dialog aria-label="Project viewer"><button aria-label="Close">×</button><img alt=""><div>${controls}<output></output><a>Original ↗</a></div></dialog></body></html>`,
+      )}<span>View gallery →</span></a><a download href="img/pdf/solar-brochure-final.pdf">Download brochure ↓</a></div><div><h3>Connect with us</h3><div class="qr"><a href="https://www.facebook.com/Greenteach2020energy"><img src="img/fb-qr.png" alt="Facebook QR code">Facebook</a><a href="https://www.linkedin.com/in/er-prakash-jeengar-b551263b/"><img src="img/insta-qr.png" alt="LinkedIn QR code">LinkedIn</a></div></div></div><div class="base">© Greentech Energy. All rights reserved. <a href="https://upeshjeengar.github.io/">Developed by Upesh Jeengar</a><a href="#">Back to top ↑</a></div></div></footer><dialog aria-label="Project viewer"><button aria-label="Close">×</button><img alt=""><div>${controls}<output></output><a>Original ↗</a></div></dialog></body></html>`,
   );
 }
